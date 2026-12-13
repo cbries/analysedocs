@@ -7,6 +7,8 @@ Kommandozeile: Es lässt ein
 bildfähiges Ollama-Modell Datum, Titel und Kategorie vorschlagen und erstellt
 zunächst einen überprüfbaren JSON-Plan. Beim Ausführen werden die Dateien
 standardmäßig **kopiert**; die Originale bleiben erhalten.
+Fotos und Videos können chronologisch nach Tagen einsortiert und anschließend
+in einer Mediengalerie nach Datum und Medientyp durchsucht werden.
 
 ![AnalyseDocs-Übersicht nach der Analyse von drei Beispieldokumenten](docs/screenshot.png)
 
@@ -289,6 +291,10 @@ Dateinamen und Dateieigenschaften des gesamten Archivs erfasst; besonders bei
 Netzwerkfreigaben kann dies dauern. Bereits eingelesene Daten werden beim
 erneuten Öffnen wiederverwendet, solange die WebApp läuft. Nach Änderungen am Archiv liest **Galerie aktualisieren** den Bestand erneut ein
 und behält die aktiven Filter bei. Alternativ funktioniert **Archiv laden**.
+
+![Mediengalerie mit chronologisch angeordneten Beispielbildern und einem Video](docs/gallery-screenshot.png)
+
+Der Screenshot zeigt synthetische Beispielbilder und ein Beispielvideo.
 
 Die Galerie zeigt 24 Medien pro Seite mit kleinen, nach Bedarf geladenen
 Vorschaubildern. Diese werden erst bei Bedarf aus den jeweiligen Originalen
