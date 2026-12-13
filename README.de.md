@@ -8,6 +8,8 @@ bildfähiges Ollama-Modell Datum, Titel und Kategorie vorschlagen und erstellt
 zunächst einen überprüfbaren JSON-Plan. Beim Ausführen werden die Dateien
 standardmäßig **kopiert**; die Originale bleiben erhalten.
 
+![AnalyseDocs-Übersicht nach der Analyse von drei Beispieldokumenten](docs/screenshot.png)
+
 ## Schnellstart mit Docker unter Linux
 
 `./scripts/install.sh` legt bei Bedarf eine lokale Konfiguration und die
