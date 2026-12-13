@@ -28,6 +28,19 @@ Downloading models and build dependencies requires Internet access. Plans, logs,
 previews can contain sensitive information. See [Security](SECURITY.md) and the
 [German guide](README.de.md) for network access and SMB limitations.
 
+## Organize photos and videos
+
+Select one or more media folders and preview the proposed dates and destination paths.
+AnalyseDocs uses available capture metadata and falls back to other dates when necessary;
+review any warnings before copying or moving files into chronological day folders
+(`YYYY-MM-DD`). Copies are the default, so the originals remain in place.
+
+Open the sorted archive in the media gallery to browse photos and videos by date, filter
+by media type or period, and choose newest or oldest first. The example below uses
+synthetic images and video.
+
+![Media gallery showing example images and a video in chronological order](docs/gallery-screenshot.png)
+
 ## Quick start with Docker on Linux
 
 Install Docker Engine, Docker Compose, and Ollama. Start Ollama on the host and install a
