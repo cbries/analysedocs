@@ -13,7 +13,7 @@ COPY . ./
 COPY --from=assets /src/Web/wwwroot/ ./Web/wwwroot/
 RUN dotnet publish Web/AnalyseDocs.Web.csproj -c Release --no-restore -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 RUN apt-get update \
     && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng libreoffice-writer libglib2.0-bin gvfs ffmpeg \
     && rm -rf /var/lib/apt/lists/*
