@@ -21,6 +21,8 @@ expose it directly to the Internet or an untrusted network.
 - Browse the media archive with filters, on-demand thumbnails, and a manual refresh button.
 - Run locally on Linux or in Docker; no cloud account is required.
 
+![AnalyseDocs overview after analyzing three example documents](docs/screenshot.png)
+
 Document content is sent to Ollama at `127.0.0.1:11434`, so keep that service on a trusted host.
 Downloading models and build dependencies requires Internet access. Plans, logs, settings, and cached
 previews can contain sensitive information. See [Security](SECURITY.md) and the
@@ -73,7 +75,7 @@ For the optional FFmpeg tests and the CLI, see the [German guide](README.de.md#t
 
 ## Project information
 
-- [Project website](https://gtkkroeger.github.io/analysedocs/) (available after GitHub Pages is enabled)
+- [Project website](https://analysedocs.dev/) (available after GitHub Pages and the domain are configured)
 - [Contribution guide](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [License](LICENSE)
 - [AI development disclosure](AI_DISCLOSURE.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md) · [Social media materials](docs/SOCIAL-MEDIA.md)
