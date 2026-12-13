@@ -1,0 +1,443 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Arbeitsbereich";
+}
+
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Navigation">
+        <div class="sidebar-main" tabindex="0" role="region" aria-label="Arbeitsbereich-Navigation">
+            <div class="brand">
+                <div class="brand-mark"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></div>
+                <div><strong>AnalyseDocs</strong><span>Dein digitales Archiv</span></div>
+            </div>
+            <div class="nav-caption">DOKUMENTE EINSORTIEREN</div>
+            <nav class="navigation" aria-label="Dokumente einsortieren">
+                <a href="#analyse" class="nav-link active"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> Übersicht</a>
+                <a href="#plan" class="nav-link"><i class="fa-regular fa-folder-open" aria-hidden="true"></i> Dokumente prüfen</a>
+                <a href="#finalisieren" class="nav-link"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Plan finalisieren</a>
+            </nav>
+            <div class="nav-caption secondary-caption">MEDIEN EINSORTIEREN</div>
+            <nav class="navigation" aria-label="Medien einsortieren">
+                <a href="#fotos" class="nav-link"><i class="fa-regular fa-images" aria-hidden="true"></i> Fotos und Videos</a>
+                <a href="#galerie" class="nav-link"><i class="fa-solid fa-photo-film" aria-hidden="true"></i> Mediengalerie</a>
+            </nav>
+        </div>
+        <div class="sidebar-note">
+            <div class="sidebar-note-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
+            <strong>Deine Daten bleiben lokal</strong>
+            <p>Analyse und Ablage erfolgen auf diesem Rechner. Du entscheidest, wann Dateien verarbeitet werden.</p>
+        </div>
+        <div class="sidebar-footer"><span class="online-dot"></span> Lokaler Arbeitsbereich</div>
+    </aside>
+
+    <div class="main-shell">
+      <div class="main-scroll">
+        <header class="topbar">
+            <h1 class="breadcrumb">Dokumentenarchiv</h1>
+            <div class="top-actions">
+                <span class="local-pill"><span class="online-dot"></span> Lokal &amp; privat</span>
+                <button type="button" class="button button-outline button-small open-categories document-action"><i class="fa-regular fa-folder" aria-hidden="true"></i> Kategorien</button>
+                <button type="button" class="button button-outline button-small document-action" id="openRulesDialog"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Regeln</button>
+                <button type="button" class="button button-outline button-small document-action" id="openPlan"><i class="fa-regular fa-folder-open" aria-hidden="true"></i> Plan öffnen</button>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+            @if (!string.IsNullOrWhiteSpace(Model.DockerWorkspacePath))
+            {
+                <div class="notice" id="dockerWorkspaceInfo">
+                    <strong>Docker-Arbeitsbereich:</strong> <code>@Model.DockerWorkspacePath</code><br />
+                    Hier kannst du vorhandene Unterordner für Dokumente, Fotos und Videos frei wählen.
+                    Andere lokale Host-Ordner benötigen einen zusätzlichen Docker-Mount.
+                    SMB-Freigaben sind mit der SMB-Ergänzung zusätzlich verfügbar.
+                </div>
+            }
+            <div class="step-tabs" id="documentTabs" role="tablist" aria-label="Arbeitsschritte">
+                <button type="button" class="step-tab active" id="analyseTab" role="tab" aria-selected="true" aria-controls="analyse" tabindex="0">
+                    <span class="step-number">01</span><strong>Analyse</strong>
+                </button>
+                <button type="button" class="step-tab" id="planTab" role="tab" aria-selected="false" aria-controls="plan" tabindex="-1">
+                    <span class="step-number">02</span><strong>Dokumente prüfen</strong>
+                </button>
+                <button type="button" class="step-tab" id="finalisierenTab" role="tab" aria-selected="false" aria-controls="finalisieren" tabindex="-1">
+                    <span class="step-number">03</span><strong>Finalisieren</strong>
+                </button>
+            </div>
+            <div class="overview-grid" id="analyse" role="tabpanel" aria-labelledby="analyseTab" tabindex="0">
+                <section class="panel setup-panel" aria-labelledby="setupTitle">
+                    <div class="panel-heading">
+                        <div class="section-icon blue"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></div>
+                        <div><h2 id="setupTitle">Neue Analyse</h2><p>Lege Quelle und Ziel für deinen Stapel fest.</p></div>
+                    </div>
+                    <form id="setupForm" novalidate>
+                        @Html.AntiForgeryToken()
+                        <div class="form-grid">
+                            <div class="field"><label for="inputPath">Eingabeordner</label><div id="inputPaths" class="input-paths"><div class="input-path-row"><div class="input-wrap path-input"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><input id="inputPath" class="input-path" type="text" value="@Model.DefaultInputPath" placeholder="/pfad/zu/dokumenten oder smb://server/freigabe" required autocomplete="off" /><button type="button" class="browse-folder" data-target="inputPath" aria-label="Eingabeordner auswählen" title="Eingabeordner auswählen"><i class="fa-solid fa-folder-open" aria-hidden="true"></i></button></div></div></div><button type="button" id="addInputPath" class="button button-outline button-small add-input-path"><i class="fa-solid fa-plus" aria-hidden="true"></i> Eingabeordner hinzufügen</button><small>PDFs und Word-Dateien (.doc, .docx) in Unterordnern werden einbezogen. Unter Linux können SMB-Adressen der Desktop-Sitzung verwendet werden.</small></div>
+                            <div class="field"><label for="outputPath">Archivordner</label><div class="input-wrap path-input"><i class="fa-solid fa-box-archive" aria-hidden="true"></i><input id="outputPath" type="text" value="@Model.DefaultOutputPath" placeholder="/pfad/zum/archiv oder smb://server/freigabe" required autocomplete="off" /><button type="button" class="browse-folder" data-target="outputPath" aria-label="Archivordner auswählen" title="Archivordner auswählen"><i class="fa-solid fa-folder-open" aria-hidden="true"></i></button></div><small>Das Ziel kann vor der Ausführung noch geändert werden.</small></div>
+                        </div>
+                        <details class="advanced">
+                            <summary>Erweiterte Einstellungen <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                            <div class="advanced-grid">
+                                <label class="field"><span>Lokales Ollama-Modell</span><input id="model" value="gemma4:e4b" required /></label>
+                                <label class="field"><span>Seiten pro Dokument</span><input id="maxPages" type="number" min="1" max="50" value="3" required /></label>
+                                <label class="field"><span>Max. Dokumente <em>optional</em></span><input id="limit" type="number" min="1" placeholder="Alle" /></label>
+                                <label class="field"><span>Plan-Datei <em>optional</em></span><input id="planPath" placeholder="Automatisch speichern" autocomplete="off" /></label>
+                            </div>
+                            <label class="learn-option"><input id="reanalyze" type="checkbox" /><span><strong>Bereits analysierte Dateien erneut analysieren</strong><small>Standardmäßig werden identische Dateinamen mit gleicher Prüfsumme übersprungen.</small></span></label>
+                        </details>
+                        <div class="form-actions">
+                            <button type="button" id="countBtn" class="button button-outline"><i class="fa-solid fa-list-ol" aria-hidden="true"></i> Dokumente zählen</button>
+                            <span id="countResult" class="count-result" aria-live="polite">Noch nicht gezählt</span>
+                            <button type="submit" id="startBtn" class="button button-primary"><i class="fa-solid fa-play" aria-hidden="true"></i> Analyse starten</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="panel progress-panel" aria-labelledby="progressTitle">
+                    <div class="panel-heading progress-heading">
+                        <div class="section-icon violet"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i></div>
+                        <div><h2 id="progressTitle">Fortschritt</h2><p>Deine Analyse auf einen Blick.</p></div>
+                        <span id="stateBadge" class="status-badge neutral">Bereit</span>
+                    </div>
+                    <div class="progress-number"><strong id="processedCount">0</strong><span> / <span id="totalCount">0</span></span></div>
+                    <div class="progress-description"><span>Dokumente verarbeitet</span><span id="percentage">0 %</span></div>
+                    <progress id="progressBar" value="0" max="100" aria-label="Fortschritt der Analyse"></progress>
+                    <div class="progress-meta"><span id="progressMessage">Starte eine Analyse, um den Fortschritt zu sehen.</span><span id="eta"></span></div>
+                    <details id="skippedDetails" class="advanced hidden"><summary>Bereits analysiert: <span id="skippedCount">0</span> übersprungen <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div id="skippedList" class="skipped-list"></div></details>
+                    <div id="currentFile" class="current-file hidden"><span id="currentFileLabel"></span><strong id="currentFileName"></strong></div>
+                    <div class="progress-actions">
+                        <button type="button" id="cancelBtn" class="button button-outline button-small hidden"><i class="fa-solid fa-stop" aria-hidden="true"></i> Abbrechen</button>
+                        <button type="button" id="resumeBtn" class="button button-outline button-small hidden"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Analyse fortsetzen</button>
+                        <button type="button" class="button button-outline button-small open-analysis-log"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Analyseprotokoll</button>
+                    </div>
+                    <div class="checkpoint"><i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i><span>Ergebnisse werden nach jedem Dokument lokal gespeichert.</span></div>
+                </section>
+
+                <details id="gpuMonitor" class="panel monitor-panel">
+                    <summary><i class="fa-solid fa-microchip" aria-hidden="true"></i> GPU-Monitor <span>nvitop anzeigen</span></summary>
+                    <div class="monitor-content">
+                        <div class="monitor-toolbar">
+                            <p>Schreibgeschützte Live-Ansicht vom Host. Wenn keine Anzeige erscheint, starte ttyd wie in der README beschrieben.</p>
+                            <button type="button" id="monitorReload" class="button button-outline button-small"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Neu verbinden</button>
+                            <a class="button button-outline button-small" href="http://127.0.0.1:7681/" target="_blank" rel="noopener noreferrer">Separat öffnen <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                        </div>
+                        <iframe id="monitorFrame" title="nvitop GPU-Monitor" data-src="http://127.0.0.1:7681/" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin"></iframe>
+                    </div>
+                </details>
+
+                <section class="panel load-plan-panel" aria-labelledby="loadPlanTitle">
+                    <div class="panel-heading">
+                        <div class="section-icon blue"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></div>
+                        <div><h2 id="loadPlanTitle">Plan öffnen</h2><p>Lade einen gespeicherten oder abgebrochenen Analyseplan.</p></div>
+                    </div>
+                    <form id="loadForm" novalidate><button class="button button-primary" type="submit"><i class="fa-regular fa-folder-open" aria-hidden="true"></i> Plan laden</button><label class="field"><span>Pfad zur Plan-Datei</span><input id="loadPath" placeholder="/pfad/zum/plan.json" required autocomplete="off" /></label></form>
+                    <div class="loaded-plan"><strong>Aktuell geladen:</strong> <code id="loadedPlanPath">Kein Plan geladen</code></div>
+                    <div id="planMessage" class="notice hidden" role="status" aria-live="polite"></div>
+                    <div class="recent-heading">Zuletzt automatisch gespeichert · Anklicken zum Auswählen, doppelklicken zum Laden</div>
+                    <div id="recentPlans" class="recent-plans"></div>
+                </section>
+            </div>
+
+            <section class="photo-workspace hidden" id="fotos" aria-labelledby="photoTitle">
+                <div class="step-tabs" role="tablist" aria-label="Schritte der Mediensortierung">
+                    <button type="button" class="media-step active" id="mediaSetupTab" role="tab" aria-selected="true" aria-controls="mediaSetup" tabindex="0"><span class="step-number">01</span><strong>Auswahl und Bestand</strong></button>
+                    <button type="button" class="media-step" id="mediaReviewTab" role="tab" aria-selected="false" aria-controls="photoResults" tabindex="-1"><span class="step-number">02</span><strong>Vorschau prüfen</strong></button>
+                    <button type="button" class="media-step" id="mediaRunTab" role="tab" aria-selected="false" aria-controls="mediaRun" tabindex="-1"><span class="step-number">03</span><strong>Einsortieren</strong></button>
+                </div>
+                <div class="panel photo-panel" id="mediaSetup" role="tabpanel" aria-labelledby="mediaSetupTab">
+                    <div class="panel-heading"><div class="section-icon violet"><i class="fa-regular fa-images" aria-hidden="true"></i></div><div><h2 id="photoTitle">Fotos und Videos nach Tagen einsortieren</h2><p>Aufnahmedatum aus Metadaten verwenden und Vorschau prüfen.</p></div></div>
+                    <form id="photoForm" novalidate>
+                        <div class="field"><label for="photoInput">Foto- und Videoordner</label><div id="photoInputs" class="input-paths"><div class="input-path-row"><div class="input-wrap path-input"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><input id="photoInput" class="photo-input" type="text" value="@Model.DefaultPhotoInputPath" placeholder="/pfad/zu/medien oder smb://server/freigabe" required autocomplete="off" /><button type="button" class="browse-folder" data-target="photoInput" aria-label="Medienordner auswählen"><i class="fa-solid fa-folder-open" aria-hidden="true"></i></button></div></div></div><button type="button" id="addPhotoInput" class="button button-outline button-small add-input-path"><i class="fa-solid fa-plus" aria-hidden="true"></i> Medienordner hinzufügen</button><small>Unterordner werden durchsucht; das Ziel darf nicht innerhalb der Eingabe liegen.</small></div>
+                        <div class="field photo-output"><label for="photoOutput">Zielordner</label><div class="input-wrap path-input"><i class="fa-solid fa-box-archive" aria-hidden="true"></i><input id="photoOutput" type="text" value="@Model.DefaultPhotoOutputPath" placeholder="/pfad/zum-medienarchiv oder smb://server/freigabe" required autocomplete="off" /><button type="button" class="browse-folder" data-target="photoOutput" aria-label="Medienziel auswählen"><i class="fa-solid fa-folder-open" aria-hidden="true"></i></button></div><small>Medien werden in Tagesordnern wie 2024-06-15 abgelegt.</small></div>
+                        <div class="form-actions"><button type="submit" id="photoPreview" class="button button-primary"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Bestand und Vorschau ermitteln</button></div>
+                        <p class="photo-note">Zuerst werden Fotos und Videos gezählt und ihre Datumsangaben geprüft. Kopieren oder Verschieben startet erst nach deiner Bestätigung im dritten Schritt.</p>
+                    </form>
+                </div>
+                <div class="panel photo-panel hidden" id="photoProgressPanel">
+                    <div class="panel-heading"><div class="section-icon violet"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i></div><div><h2 id="photoPhase">Bestand noch nicht ermittelt</h2><p id="photoSummary">Fotos und Videos werden vor der Ausführung gezählt.</p></div></div>
+                    <div class="progress-number"><strong id="photoProcessed">0</strong><span> / <span id="photoTotal">–</span></span></div>
+                    <div class="progress-description"><span id="photoProgressLabel">Dateien geprüft</span><span id="photoPercentage">–</span></div>
+                    <progress id="photoProgress" value="0" max="1" aria-label="Fortschritt der Medienverarbeitung"></progress>
+                    <p id="photoMessage" role="status" aria-live="polite">Noch keine Vorschau erstellt.</p>
+                    <p id="photoCurrent" class="photo-note"></p>
+                    <button type="button" id="photoCancel" class="button button-outline hidden">Vorschau abbrechen</button>
+                </div>
+                <div id="photoResults" class="panel photo-panel hidden" role="tabpanel" aria-labelledby="mediaReviewTab">
+                    <div class="panel-heading"><div class="section-icon blue"><i class="fa-solid fa-list-check" aria-hidden="true"></i></div><div><h2>Vorschau prüfen</h2></div></div>
+                    <p class="photo-note">Ersatzdaten und Hinweise bitte prüfen. Vorhandene Ziele werden nicht überschrieben; die Vorschau bleibt nur während der laufenden WebApp erhalten.</p>
+                    <div class="media-list" data-media-list="preview">
+                        <div class="media-list-toolbar">
+                            <div class="search-wrap"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" class="media-search" placeholder="Dateiname, Datum oder Pfad suchen …" aria-label="Medienvorschau durchsuchen" /></div>
+                            <select class="media-filter" aria-label="Medienvorschau filtern"><option value="all">Alle Dateien</option><option value="warning">Mit Hinweisen</option><option value="failed">Fehler</option></select>
+                        </div>
+                        <p class="media-list-count" aria-live="polite"></p>
+                        <div id="photoLog" class="media-list-items"></div>
+                        <div class="media-pagination"><button type="button" class="button button-outline button-small media-previous" aria-label="Vorherige Vorschauseite">Zurück</button><span class="media-page-number"></span><button type="button" class="button button-outline button-small media-next" aria-label="Nächste Vorschauseite">Weiter</button></div>
+                    </div>
+                    <div class="media-review-actions"><span class="photo-note">Datei aufklappen, um Pfade und Datumsquelle zu prüfen.</span><button type="button" id="photoNext" class="button button-primary" disabled>Weiter zum Einsortieren <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
+                </div>
+                <div id="mediaRun" class="panel photo-panel hidden" role="tabpanel" aria-labelledby="mediaRunTab">
+                    <div class="panel-heading"><div class="section-icon blue"><i class="fa-solid fa-box-archive" aria-hidden="true"></i></div><div><h2>Medien einsortieren</h2><p id="photoRunSummary">Bitte zuerst Bestand und Vorschau ermitteln.</p></div></div>
+                    <p class="photo-note">Der Fortschritt zählt fertig geprüfte Kopiervorgänge. Große Videos können länger dauern; Quelle und Kopie werden per Prüfsumme verglichen.</p>
+                    <div class="photo-actions"><label class="field" for="photoMode"><span>Ausführungsart</span><select id="photoMode"><option value="copy">Kopieren – Originale bleiben erhalten</option><option value="move">Verschieben – Originale werden entfernt</option></select></label><button type="button" id="photoApply" class="button button-primary" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Medien einsortieren</button></div>
+                    <div class="media-list" data-media-list="run">
+                        <div class="media-list-toolbar">
+                            <div class="search-wrap"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" class="media-search" placeholder="Dateiname, Datum oder Pfad suchen …" aria-label="Medienprotokoll durchsuchen" /></div>
+                            <select class="media-filter" aria-label="Medienprotokoll filtern"><option value="all">Alle Dateien</option><option value="warning">Mit Hinweisen</option><option value="failed">Fehler</option><option value="skipped">Übersprungen</option><option value="success">Erfolgreich</option></select>
+                        </div>
+                        <p class="media-list-count" aria-live="polite"></p>
+                        <div id="photoRunLog" class="media-list-items"></div>
+                        <div class="media-pagination"><button type="button" class="button button-outline button-small media-previous" aria-label="Vorherige Protokollseite">Zurück</button><span class="media-page-number"></span><button type="button" class="button button-outline button-small media-next" aria-label="Nächste Protokollseite">Weiter</button></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="gallery-workspace hidden" id="galerie" aria-labelledby="galleryTitle">
+                <div class="panel gallery-panel">
+                    <div class="gallery-toolbar">
+                        <div><h2 id="galleryTitle">Deine Mediengalerie</h2><p id="galleryStatus" class="gallery-status" role="status" aria-live="polite">Bitte das Medienarchiv laden.</p></div>
+                        <div class="gallery-toolbar-actions">
+                            <button type="button" id="refreshGallery" class="button button-outline button-small"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Galerie aktualisieren</button>
+                            <button type="button" id="openGallerySettings" class="button button-outline button-small"><i class="fa-solid fa-gear" aria-hidden="true"></i> Archiv</button>
+                        </div>
+                    </div>
+                    <details class="gallery-filter-details">
+                    <summary><i class="fa-solid fa-sliders" aria-hidden="true"></i> Filter und Sortierung <span id="galleryFilterSummary">Alle Medien · Neueste zuerst</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                    <form id="galleryFilters" class="gallery-filters" novalidate>
+                        <label class="field" for="galleryYear"><span>Jahr</span><select id="galleryYear"><option value="">Alle Jahre</option></select></label>
+                        <label class="field" for="galleryMonth"><span>Monat</span><select id="galleryMonth"><option value="">Alle Monate</option>
+                        @foreach (var month in Enumerable.Range(1, 12))
+                        {
+                            <option value="@month">@System.Globalization.CultureInfo.GetCultureInfo("de-DE").DateTimeFormat.GetMonthName(month)</option>
+                        }
+                        </select></label>
+                        <label class="field" for="galleryFrom"><span>Von</span><input id="galleryFrom" type="date" /></label>
+                        <label class="field" for="galleryTo"><span>Bis</span><input id="galleryTo" type="date" /></label>
+                        <label class="field" for="galleryKind"><span>Medien</span><select id="galleryKind"><option value="all">Fotos und Videos</option><option value="photos">Nur Fotos</option><option value="videos">Nur Videos</option></select></label>
+                        <label class="field" for="galleryOrder"><span>Sortierung</span><select id="galleryOrder"><option value="newest">Neueste zuerst</option><option value="oldest">Älteste zuerst</option></select></label>
+                        <div class="gallery-filter-actions"><button type="submit" class="button button-outline button-small">Anwenden</button><button type="button" id="galleryReset" class="button button-outline button-small">Zurücksetzen</button></div>
+                    </form>
+                    <p class="photo-note">Das Datum stammt aus dem Tagesordner. Jahr, Monat und Datumsbereich lassen sich kombinieren.</p>
+                    </details>
+                </div>
+                <div class="gallery-results">
+                    <div class="gallery-results-heading">
+                        <strong id="galleryCount">Noch keine Medien geladen</strong>
+                        <form id="galleryPageForm" class="gallery-page-form hidden" novalidate>
+                            <label for="galleryPageInput">Seite</label>
+                            <input id="galleryPageInput" type="number" min="1" max="1" step="1" value="1" required disabled />
+                            <span>/ <span id="galleryPageTotal">1</span></span>
+                            <button type="submit" class="button button-outline button-small" disabled>Los</button>
+                        </form>
+                    </div>
+                    <p id="galleryError" class="notice error hidden" role="alert"></p>
+                    <div id="galleryGrid" class="gallery-grid" aria-label="Fotos und Videos"></div>
+                    <div id="galleryEmpty" class="gallery-empty"><i class="fa-regular fa-images" aria-hidden="true"></i><h3>Dein Archiv im Überblick</h3><p>Lade das Archiv und wähle einen Zeitraum, um deine Erinnerungen anzusehen.</p></div>
+                    <div class="gallery-pagination"><button type="button" id="galleryPrevious" class="button button-outline" disabled><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Zurück</button><span>24 Medien pro Seite</span><button type="button" id="galleryNext" class="button button-outline" disabled>Weiter <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
+                </div>
+            </section>
+
+            <section class="review-section hidden" id="plan" role="tabpanel" aria-labelledby="planTab" tabindex="0">
+                <div class="review-heading">
+                    <h2 id="reviewTitle">Dein Analyseplan</h2>
+                    <div class="review-actions">
+                        <button type="button" class="button button-outline open-analysis-log"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Analyseprotokoll</button>
+                        <button type="button" id="fillDatesBtn" class="button button-outline" disabled><i class="fa-regular fa-calendar" aria-hidden="true"></i> Fehlende Daten ergänzen</button>
+                        <button type="button" id="openFinalize" class="button button-primary"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> Weiter zur Finalisierung</button>
+                    </div>
+                </div>
+                <div id="planLocation" class="plan-location hidden"><i class="fa-regular fa-floppy-disk" aria-hidden="true"></i><span>Plan:</span> <code id="planLocationText"></code></div>
+                <div id="planSkipped" class="notice hidden" role="status"></div>
+                <div id="errors" class="error-list hidden" role="alert"></div>
+                <div class="review-grid">
+                    <section class="panel document-panel" aria-labelledby="documentsTitle">
+                        <div class="document-header"><div><h3 id="documentsTitle">Dokumente</h3><span id="documentCount">0 Vorschläge</span></div><i class="fa-regular fa-copy" aria-hidden="true"></i></div>
+                        <div class="search-wrap"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="search" type="search" placeholder="Dokumente durchsuchen" aria-label="Dokumente durchsuchen" /></div>
+                        <div class="filter-row" role="group" aria-label="Dokumentfilter">
+                            <button type="button" class="filter active" data-filter="all">Alle <span id="filterAll">0</span></button>
+                            <button type="button" class="filter" data-filter="open">Offen <span id="filterOpen">0</span></button>
+                            <button type="button" class="filter" data-filter="done">Fertig <span id="filterDone">0</span></button>
+                            <button type="button" class="filter" data-filter="attention">Hinweise <span id="filterAttention">0</span></button>
+                            <button type="button" class="filter" data-filter="tax">Steuererklärung <span id="filterTax">0</span></button>
+                        </div>
+                        <div id="documentList" class="document-list hidden"></div>
+                        <div id="emptyList" class="empty-list"><div class="empty-icon"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></div><strong>Noch keine Dokumente</strong><p>Starte eine Analyse oder öffne einen vorhandenen Plan.</p></div>
+                    </section>
+                    <section class="panel detail-panel" aria-label="Dokumentdetails">
+                        <div id="emptyDetail" class="empty-detail"><div class="empty-icon large"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></div><h3>Alles an einem Ort</h3><p>Wähle ein Dokument aus, um Vorschau und Ablage zu prüfen.</p></div>
+                        <div id="detailContent" class="hidden">
+                            <div class="detail-heading"><div><div class="eyebrow muted-eyebrow">AUSGEWÄHLTES DOKUMENT</div><h3 id="detailTitle"></h3></div><span class="status-badge light" id="documentFormat"></span></div>
+                            <div class="detail-workspace">
+                            <div class="preview-column">
+                                <div class="preview-toolbar" aria-label="PDF-Vorschau">
+                                    <button type="button" class="button button-outline button-small" id="previewPrevious" aria-label="Vorherige PDF-Seite" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                                    <span id="previewPage" aria-live="polite">PDF wird geladen …</span>
+                                    <button type="button" class="button button-outline button-small" id="previewNext" aria-label="Nächste PDF-Seite" disabled><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                                    <button type="button" class="button button-outline button-small hidden" id="previewRetry">Erneut laden</button>
+                                    <a id="previewOpen" class="preview-open" target="_blank" rel="noopener">Vorschau öffnen <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                </div>
+                                <div class="preview-wrap" id="previewWrap">
+                                    <p id="previewMessage" class="preview-message" role="status">PDF wird geladen …</p>
+                                    <canvas id="previewCanvas" class="hidden" aria-label="PDF-Seitenvorschau"></canvas>
+                                </div>
+                            </div>
+                            <form id="editForm" class="edit-form tree-mode" novalidate>
+                                <div class="edit-fields">
+                                    <div class="category-picker">
+                                        <div class="category-picker-heading"><span>Kategorie auswählen</span><button type="button" class="button button-outline button-small open-categories" aria-label="Kategorien verwalten" title="Kategorien verwalten"><i class="fa-solid fa-plus" aria-hidden="true"></i></button></div>
+                                        <div class="category-views" role="group" aria-label="Ansicht der Kategorien">
+                                            <button type="button" id="categoryViewSplit" class="category-view" aria-pressed="false">Bereich und Kategorie</button>
+                                            <button type="button" id="categoryViewTree" class="category-view active" aria-pressed="true">Alle Kategorien</button>
+                                        </div>
+                                        <div id="categorySplit" class="category-split hidden">
+                                            <div class="field"><label for="editCategoryGroup">Themenbereich</label><select id="editCategoryGroup"></select></div>
+                                            <div class="field"><label for="editCategory">Kategorie</label><select id="editCategory" required></select></div>
+                                        </div>
+                                        <div id="categoryTree" class="category-tree" role="radiogroup" aria-label="Alle Kategorien"></div>
+                                    </div>
+                                    <label class="field"><span>Dateiname</span><input id="editFileName" required autocomplete="off" /><small>Nur Dateiname, keine Ordner. Das Datum steht am Anfang.</small></label>
+                                </div>
+                                <div id="fallbackDateHint" class="notice hidden" role="note"></div>
+                                <div id="futureDateHint" class="notice hidden" role="note">Das Datum liegt in der Zukunft. Bitte prüfe es anhand des Dokuments; bei einem Geburts- oder Kaufdatum ist es nicht plausibel.</div>
+                                <div id="categorySuggestion" class="category-suggestion hidden"><div><strong>Neuer KI-Kategorievorschlag</strong><p id="categorySuggestionText"></p><small>Wird nur nach deiner Bestätigung angelegt und dem Dokument zugewiesen.</small></div><button type="button" id="acceptCategorySuggestion" class="button button-outline button-small">Übernehmen</button></div>
+                                <fieldset class="tax-box">
+                                    <legend>Steuererklärung</legend>
+                                    <p id="taxSuggestion"></p>
+                                    <p id="taxReason"></p>
+                                    <div class="tax-options">
+                                        <label><input type="radio" name="taxDecision" value="pending" /> Noch offen</label>
+                                        <label><input type="radio" name="taxDecision" value="yes" /> Zusätzlich ablegen</label>
+                                        <label><input type="radio" name="taxDecision" value="no" /> Nicht relevant</label>
+                                    </div>
+                                    <label class="field hidden" id="taxYearField" for="taxYear"><span>Steuerjahr</span><input id="taxYear" type="number" min="1000" max="9999" step="1" disabled /><small>Bitte das Jahr prüfen, besonders bei Ersatzdaten oder abweichendem Steuerjahr.</small></label>
+                                    <small>Nur nach Bestätigung wird eine zusätzliche Kopie unter Steuererklärung/Jahr/ erstellt. Kein Steuerrat.</small>
+                                </fieldset>
+                                <label class="review-option"><input id="reviewed" type="checkbox" /><span><strong>Dokument als geprüft markieren</strong><small>Der Status wird zusammen mit den Änderungen gespeichert.</small></span></label>
+                                <label class="learn-option"><input id="remember" type="checkbox" /><span><strong>Diese Korrektur merken</strong><small>Wird nur bei identischem KI-Titel und gleicher Ausgangskategorie wiederverwendet. Das Datum bleibt individuell.</small></span></label>
+                                <div class="reason-box"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><div><strong>Hinweis zur Einordnung</strong><p id="detailReason"></p></div></div>
+                                <div class="source-line"><span>Quelle</span><code id="detailSource"></code></div>
+                            </form>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </section>
+            <section class="finalize-grid hidden" id="finalisieren" role="tabpanel" aria-labelledby="finalisierenTab" tabindex="0">
+                <div class="panel finalize-panel">
+                    <div class="panel-heading">
+                        <div class="section-icon blue"><i class="fa-solid fa-box-archive" aria-hidden="true"></i></div>
+                        <div><h2>Plan finalisieren</h2><p>Prüfe Ziel und Umfang, bevor die Dateien archiviert werden.</p></div>
+                    </div>
+                    <form id="applyForm" novalidate>
+                        <div class="field"><label for="finalOutputPath">Archivordner</label><div class="input-wrap path-input"><i class="fa-solid fa-box-archive" aria-hidden="true"></i><input id="finalOutputPath" type="text" placeholder="/pfad/zum/archiv oder smb://server/freigabe" required autocomplete="off" /><button type="button" class="browse-folder" data-target="finalOutputPath" aria-label="Archivordner auswählen" title="Archivordner auswählen"><i class="fa-solid fa-folder-open" aria-hidden="true"></i></button></div><small>Das gewählte Ziel wird bei der Ausführung im Plan gespeichert.</small></div>
+                        <label class="field finalize-mode" for="applyMode"><span>Ausführungsart</span><select id="applyMode"><option value="copy">Kopieren – Originale bleiben erhalten</option><option value="move">Verschieben – Originale werden entfernt</option></select></label>
+                        <dl class="finalize-details">
+                            <div><dt>Plan</dt><dd id="finalPlanPath">Kein Plan geladen</dd></div>
+                            <div><dt>Dokumente</dt><dd id="finalDocumentCount">0</dd></div>
+                            <div><dt>Prüfstatus</dt><dd id="finalReviewCount">0 geprüft · 0 offen</dd></div>
+                            <div><dt>Steuerkopien</dt><dd id="finalTaxCount">0</dd></div>
+                        </dl>
+                        <div id="finalWarnings" class="notice hidden" role="status"></div>
+                        <div class="finalize-actions"><button type="button" id="backToReview" class="button button-outline">Zurück zur Prüfung</button><button type="submit" id="applyBtn" class="button button-primary" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Plan ausführen</button></div>
+                    </form>
+                </div>
+                <div class="panel progress-panel finalize-panel">
+                    <div class="panel-heading progress-heading"><div class="section-icon violet"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i></div><div><h2>Ausführung</h2><p>Fortschritt der Archivierung.</p></div><span id="applyStateBadge" class="status-badge neutral">Bereit</span></div>
+                    <div class="progress-number"><strong id="applyProcessed">0</strong><span> / <span id="applyTotal">0</span></span></div>
+                    <div class="progress-description"><span>Dokumente geprüft</span><span id="applyPercentage">0 %</span></div>
+                    <progress id="applyProgress" value="0" max="100" aria-label="Fortschritt der Archivierung"></progress>
+                    <div id="applyMessage" class="progress-meta" role="status" aria-live="polite">Noch nicht gestartet.</div>
+                    <div id="applyCurrent" class="current-file hidden"></div>
+                    <p class="checkpoint"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Bei einem Fehler können bereits einzelne Dateien verarbeitet sein.</span></p>
+                </div>
+                <section id="applyLog" class="panel apply-log hidden" aria-labelledby="applyLogTitle">
+                    <div class="panel-heading"><div class="section-icon blue"><i class="fa-solid fa-list-check" aria-hidden="true"></i></div><div><h2 id="applyLogTitle">Ausführungsprotokoll</h2><p id="applyLogSummary"></p></div></div>
+                    <div id="applyLogItems" class="apply-log-items" aria-live="polite"></div>
+                </section>
+            </section>
+        </main>
+        <footer class="footer" id="pageFooter"><span>AnalyseDocs <span>·</span> Lokal &amp; unter deiner Kontrolle</span><span>Mit Sorgfalt für dein Archiv.</span></footer>
+      </div>
+      <div class="review-footer hidden" id="reviewFooter">
+          <p class="review-disclaimer"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> KI-Vorschläge können Fehler enthalten. Bitte prüfe Datum, Kategorie und Namen vor dem Ausführen.</p>
+          <div class="edit-actions"><span id="editStatus" role="status" aria-live="polite"></span><div class="edit-action-buttons"><button type="button" id="previousDocument" class="button button-outline button-small" aria-label="Vorheriges Dokument" title="Vorheriges Dokument" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><button type="button" id="nextDocument" class="button button-outline button-small" aria-label="Nächstes Dokument" title="Nächstes Dokument" disabled><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="submit" form="editForm" id="saveBtn" class="button button-dark" disabled><i class="fa-regular fa-floppy-disk" aria-hidden="true"></i> Änderung speichern</button></div></div>
+      </div>
+    </div>
+</div>
+
+<dialog id="gallerySettings" aria-labelledby="gallerySettingsTitle">
+    <div class="dialog-header"><div><h2 id="gallerySettingsTitle">Medienarchiv</h2><p>Archivordner auswählen oder erneut einlesen.</p></div><button type="button" id="closeGallerySettings" class="icon-button" aria-label="Schließen"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+    @if (!string.IsNullOrWhiteSpace(Model.DockerWorkspacePath))
+    {
+        <p class="gallery-settings-note">Docker-Arbeitsbereich: <code>@Model.DockerWorkspacePath</code>. Andere lokale Host-Ordner benötigen einen zusätzlichen Docker-Mount; SMB-Freigaben sind mit der SMB-Ergänzung verfügbar.</p>
+    }
+    <form id="galleryForm" class="field" novalidate>
+        <label for="galleryPath">Medienarchiv</label>
+        <div class="input-wrap path-input"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><input id="galleryPath" type="text" value="@Model.DefaultGalleryPath" required autocomplete="off" /><button type="button" class="browse-folder" data-target="galleryPath" aria-label="Galerieordner auswählen"><i class="fa-solid fa-folder-open" aria-hidden="true"></i></button></div>
+        <div class="gallery-settings-actions"><button type="button" id="cancelGallerySettings" class="button button-outline">Abbrechen</button><button type="submit" id="galleryLoad" class="button button-primary"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Archiv laden</button></div>
+    </form>
+</dialog>
+
+<dialog id="galleryViewer" aria-labelledby="galleryViewerTitle">
+  <div id="galleryViewerContent">
+    <div class="gallery-viewer-heading"><div><h2 id="galleryViewerTitle"></h2><p id="galleryViewerInfo"></p></div><div class="gallery-viewer-heading-actions"><button type="button" id="galleryFullscreen" class="button button-outline button-small" aria-label="Vollbild öffnen" aria-pressed="false" title="Vollbild öffnen"><i class="fa-solid fa-expand" aria-hidden="true"></i> <span>Vollbild</span></button><button type="button" id="galleryClose" class="icon-button" aria-label="Medienansicht schließen"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div></div>
+    <div id="galleryStage" class="gallery-stage"></div>
+    <p id="galleryViewerMessage" class="gallery-viewer-message" role="status" aria-live="polite"></p>
+    <div class="gallery-viewer-actions"><div><button type="button" id="galleryViewerPrevious" class="button button-outline button-small" aria-label="Vorheriges Medium"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><span id="galleryViewerPosition"></span><button type="button" id="galleryViewerNext" class="button button-outline button-small" aria-label="Nächstes Medium"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></div><div><button type="button" id="galleryReject" class="button button-danger button-small hidden" title="Foto ohne weitere Bestätigung im Medienarchiv nach 0000-00-00 verschieben"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Foto aussortieren</button><button type="button" id="galleryCompatible" class="button button-outline button-small hidden">Kompatible Version vorbereiten</button><a id="galleryDownload" class="button button-outline button-small"><i class="fa-solid fa-download" aria-hidden="true"></i> Original herunterladen</a></div></div>
+  </div>
+</dialog>
+
+<dialog id="analysisLogDialog" aria-labelledby="analysisLogTitle">
+    <div class="dialog-header"><div><div class="eyebrow muted-eyebrow">ANALYSE</div><h2 id="analysisLogTitle">Analyseprotokoll</h2><p id="analysisLogSummary"></p></div><button type="button" class="icon-button" id="closeAnalysisLog" aria-label="Schließen"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+    <p id="analysisLogNote" class="analysis-log-note"></p>
+    <div id="analysisLogItems" class="apply-log-items" aria-live="polite"></div>
+</dialog>
+
+<dialog id="folderDialog" aria-labelledby="folderDialogTitle">
+    <div class="dialog-header"><div><div class="eyebrow muted-eyebrow">ORDNERAUSWAHL</div><h2 id="folderDialogTitle">Ordner auswählen</h2><p>Lokalen Pfad oder SMB-Adresse eingeben und öffnen.</p></div><button type="button" class="icon-button" id="closeFolderDialog" aria-label="Schließen"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+    <form id="folderPathForm" novalidate>
+        <label class="field" for="folderPath"><span>Aktueller Pfad</span><input id="folderPath" type="text" autocomplete="off" required /></label>
+        <button type="submit" class="button button-outline">Öffnen</button>
+    </form>
+    <div class="folder-navigation">
+        <button type="button" id="folderParent" class="button button-outline button-small"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Übergeordnet</button>
+        <button type="button" id="folderHome" class="button button-outline button-small"><i class="fa-solid fa-house" aria-hidden="true"></i> Benutzerordner</button>
+    </div>
+    <div id="folderError" class="notice error hidden" role="alert"></div>
+    <div id="folderList" class="folder-list" aria-live="polite"></div>
+    <div class="folder-actions">
+        <button type="button" id="cancelFolderDialog" class="button button-outline">Abbrechen</button>
+        <button type="button" id="selectFolder" class="button button-primary">Diesen Ordner wählen</button>
+    </div>
+</dialog>
+
+<dialog id="rulesDialog">
+    <div class="dialog-header"><div><div class="eyebrow muted-eyebrow">LOKAL GESPEICHERT</div><h2>Deine Zuordnungsregeln</h2><p>Regeln greifen nur bei identischem KI-Titel und gleicher Ausgangskategorie.</p></div><button type="button" class="icon-button" id="closeRulesDialog" aria-label="Schließen"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+    <div id="rulesList" class="rules-list"></div>
+</dialog>
+
+<dialog id="categoriesDialog" aria-labelledby="categoriesTitle">
+    <div class="dialog-header"><div><div class="eyebrow muted-eyebrow">LOKAL GESPEICHERT</div><h2 id="categoriesTitle">Kategorien verwalten</h2><p>Kategorien gelten für zukünftige Analysen und die Dokumentbearbeitung.</p></div><button type="button" class="icon-button" id="closeCategoriesDialog" aria-label="Schließen"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+    <p class="category-note">Umbenennen oder Entfernen ändert bestehende Pläne, Dokumente und Regeln nicht. Regeln mit entfernten Zielkategorien werden bei neuen Analysen nicht angewendet. Sonstiges wird als Rückfall benötigt.</p>
+    <form id="categoryForm" class="category-form" novalidate>
+        <label class="field" for="categoryName"><span id="categoryNameLabel">Neue Kategorie</span><input id="categoryName" maxlength="80" required autocomplete="off" /></label>
+        <button type="submit" class="button button-primary" id="saveCategory">Hinzufügen</button>
+        <button type="button" class="button button-outline hidden" id="cancelCategoryEdit">Abbrechen</button>
+    </form>
+    <div id="categoryMessage" class="notice hidden" role="status"></div>
+    <div id="categoriesList" class="categories-list"></div>
+</dialog>
+
+<dialog id="confirmationDialog" aria-labelledby="confirmationTitle" aria-describedby="confirmationMessage">
+    <div class="confirmation-heading">
+        <div class="section-icon" id="confirmationIcon"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></div>
+        <div><div id="confirmationKind" class="eyebrow muted-eyebrow">BESTÄTIGUNG</div><h2 id="confirmationTitle"></h2></div>
+    </div>
+    <p id="confirmationMessage" class="confirmation-message"></p>
+    <form method="dialog" class="confirmation-actions">
+        <button type="submit" value="cancel" id="confirmationCancel" class="button button-outline">Abbrechen</button>
+        <button type="submit" value="confirm" id="confirmationAccept" class="button button-primary"></button>
+    </form>
+</dialog>

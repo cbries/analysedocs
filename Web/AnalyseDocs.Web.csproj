@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoDefaultLaunchSettingsFile>True</NoDefaultLaunchSettingsFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../ArchivePlan.cs" Link="Core/ArchivePlan.cs" />
+    <Compile Include="../SmbPaths.cs" Link="Core/SmbPaths.cs" />
+    <Compile Include="../WordConverter.cs" Link="Core/WordConverter.cs" />
+    <Compile Include="../DocumentAnalyzer.cs" Link="Core/DocumentAnalyzer.cs" />
+    <Compile Include="../AnalysisHistory.cs" Link="Core/AnalysisHistory.cs" />
+    <Compile Include="../CategoryStore.cs" Link="Core/CategoryStore.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MetadataExtractor" Version="2.9.3" />
+  </ItemGroup>
+
+</Project>

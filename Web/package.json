@@ -1,0 +1,13 @@
+{
+  "name": "analysedocs-web-assets",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i ./Styles/tailwind.css -o ./wwwroot/css/tailwind.css --minify && node ./copy-assets.cjs"
+  },
+  "devDependencies": {
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "@tailwindcss/cli": "^4.1.0",
+    "pdfjs-dist": "6.5.438",
+    "tailwindcss": "^4.1.0"
+  }
+}

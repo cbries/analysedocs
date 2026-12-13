@@ -1,0 +1,4 @@
+services:
+  analysedocs:
+    security_opt:
+      - label=disable

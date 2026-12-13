@@ -1,0 +1,13 @@
+services:
+  analysedocs:
+    environment:
+      XDG_RUNTIME_DIR: "/run/user/${ANALYSEDOCS_UID:?Set ANALYSEDOCS_UID}"
+      DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/${ANALYSEDOCS_UID:?Set ANALYSEDOCS_UID}/bus"
+    volumes:
+      - type: bind
+        source: "/run/user/${ANALYSEDOCS_UID:?Set ANALYSEDOCS_UID}"
+        target: "/run/user/${ANALYSEDOCS_UID:?Set ANALYSEDOCS_UID}"
+        bind:
+          create_host_path: false
+          # GVFS-FUSE-Mounts, die erst nach dem Containerstart entstehen, bleiben sichtbar.
+          propagation: rslave

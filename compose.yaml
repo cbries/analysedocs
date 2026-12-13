@@ -1,0 +1,37 @@
+services:
+  analysedocs:
+    build: .
+    image: "${ANALYSEDOCS_IMAGE:-analysedocs:local}"
+    network_mode: host
+    user: "${ANALYSEDOCS_UID:?Set ANALYSEDOCS_UID}:${ANALYSEDOCS_GID:?Set ANALYSEDOCS_GID}"
+    environment:
+      Paths__DockerWorkspace: "${WORKSPACE_DIR:-${HOME:?Set HOME}/AnalyseDocs}"
+      Paths__Input: "${INPUT_DIR:?Set INPUT_DIR}"
+      Paths__Output: "${OUTPUT_DIR:?Set OUTPUT_DIR}"
+      Paths__PhotoInput: "${PHOTO_INPUT_DIR:-${WORKSPACE_DIR:-${HOME:?Set HOME}/AnalyseDocs}/Eingang/Fotos_und_Videos}"
+      Paths__PhotoOutput: "${PHOTO_OUTPUT_DIR:-${WORKSPACE_DIR:-${HOME:?Set HOME}/AnalyseDocs}/Archiv/Fotos_und_Videos}"
+      ANALYSEDOCS_DATA_DIR: "${DATA_DIR:?Set DATA_DIR}"
+      Kestrel__Endpoints__Local__Url: "http://${WEB_BIND:-127.0.0.1}:${WEB_PORT:-5185}"
+      Access__AllowedNetworks: "${ALLOWED_NETWORKS:-}"
+      Access__AllowedHosts: "${ALLOWED_HOSTS:-}"
+    volumes:
+      - type: bind
+        source: "${WORKSPACE_DIR:-${HOME:?Set HOME}/AnalyseDocs}"
+        target: "${WORKSPACE_DIR:-${HOME:?Set HOME}/AnalyseDocs}"
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${INPUT_MOUNT_DIR:-${INPUT_DIR:?Set INPUT_DIR}}"
+        target: "${INPUT_MOUNT_DIR:-${INPUT_DIR:?Set INPUT_DIR}}"
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${OUTPUT_MOUNT_DIR:-${OUTPUT_DIR:?Set OUTPUT_DIR}}"
+        target: "${OUTPUT_MOUNT_DIR:-${OUTPUT_DIR:?Set OUTPUT_DIR}}"
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${DATA_DIR:?Set DATA_DIR}"
+        target: "${DATA_DIR:?Set DATA_DIR}"
+        bind:
+          create_host_path: false

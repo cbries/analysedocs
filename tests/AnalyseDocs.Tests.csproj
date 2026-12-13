@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="WebTests/**/*.cs" />
+    <Compile Include="../ArchivePlan.cs" Link="ArchivePlan.cs" />
+    <Compile Include="../SmbPaths.cs" Link="SmbPaths.cs" />
+    <Compile Include="../WordConverter.cs" Link="WordConverter.cs" />
+    <Compile Include="../DocumentAnalyzer.cs" Link="DocumentAnalyzer.cs" />
+    <Compile Include="../AnalysisHistory.cs" Link="AnalysisHistory.cs" />
+    <Compile Include="../CategoryStore.cs" Link="CategoryStore.cs" />
+    <Compile Include="../Web/LocalStorage.cs" Link="LocalStorage.cs" />
+  </ItemGroup>
+</Project>

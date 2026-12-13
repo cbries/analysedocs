@@ -1,0 +1,30 @@
+name: Bug report
+description: Report reproducible incorrect behavior
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include private documents, personal data, credentials, private paths, hostnames, or IP addresses.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, application revision, Docker or .NET version, and Ollama model if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Sanitized reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs

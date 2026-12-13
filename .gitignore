@@ -1,0 +1,15 @@
+bin/
+obj/
+TestResults/
+node_modules/
+.vs/
+.idea/
+*.user
+*.suo
+.env*
+!.env.example
+*.local.json
+appsettings.Local.json
+Web/wwwroot/css/tailwind.css
+Web/wwwroot/lib/fontawesome/
+Web/wwwroot/lib/pdfjs/

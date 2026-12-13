@@ -1,0 +1,5 @@
+node_modules/
+appsettings.Local.json
+wwwroot/css/tailwind.css
+wwwroot/lib/fontawesome/
+wwwroot/lib/pdfjs/
