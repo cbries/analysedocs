@@ -1,4 +1,4 @@
-FROM node:24-bookworm-slim AS assets
+FROM node:25-bookworm-slim AS assets
 WORKDIR /src
 COPY Web/package.json Web/package-lock.json ./Web/
 RUN npm ci --prefix Web
